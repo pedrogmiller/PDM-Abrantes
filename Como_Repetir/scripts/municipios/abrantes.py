@@ -1,3 +1,33 @@
+# ABRANTES: PDM 2026 (Aviso n.º 23477/2026/2), MuniSIG da Câmara.
+NOME = 'Abrantes'
+SERVICO = 'https://sig.cm-abrantes.pt/arcgis/rest/services/PMOTs/PDM_2026/MapServer'
+TITULO = 'PDM Abrantes 2026 - regime para implantação de parque eólico (RPDM Aviso 23477/2026 + RJREN DL 166/2008)'
+NOTA_LEGENDA = ('Sobreposições: aplica-se sempre o regime mais restritivo. EEM = Estrutura Ecológica Municipal (P1.2).\n'
+ 'Leitura estrita do regulamento; os pontos marcados "confirmar com a CM" e o alcance do art. 42.º b) a infraestruturas devem ser validados com a Câmara/CCDR.')
+SKIP = {43, 45, 46, 48, 49}          # cartografia / limites administrativos (passo 2)
+PIF = '145_PIF_Abrantes_2025'        # perigosidade de incêndio com milhares de manchas: generalizada no passo 4
+PIF_SECCOES = [('P1.3.2', 'Ordenamento'), ('P2.2', 'Condicionantes')]
+
+import re
+from municipios import limpar
+
+def _clean(s, n=100):
+    s = s.replace('Recursos Naturais / Recursos Hídricos','Recursos Hídricos').replace(' (Cursos de Água, Albufeiras e Lagoas)','').replace('Ran','RAN').replace('Aeipra','AEIPRA').replace('Aerehs','AEREHS').replace('Aiv','AIV')
+    return limpar(s, n)
+_SPLIT = {70: lambda x: x.Atributo3.str.capitalize(), 73: lambda x: x.Atributo2+' - '+x.Atributo3.str.capitalize(),
+          89: lambda x: 'Perigosidade '+x.Perigosida, 145: lambda x: 'Perigosidade '+x.Perigosida}
+
+def separar(k, camada, cadeia, x, suf, inc):
+    """Passo 3. Devolve (pasta, nome do ficheiro sem .shp, linhas) para cada subcategoria da camada k."""
+    if cadeia[0] == 'Elementos Base': return
+    if k == 145: inc = ''            # a PIF completa vem por blocos: o aviso de incompleta não se aplica
+    sec = next((p for p in cadeia if re.match(r'P\d', p)), cadeia[-1]); pre = sec.split()[0] + ' - '
+    if k in _SPLIT:
+        x = x.assign(SUBCAT=_SPLIT[k](x))
+        for v, grp in x.groupby('SUBCAT'): yield cadeia[0], pre + _clean(v) + inc, grp
+    else:
+        yield cadeia[0], pre + _clean(camada['name']) + suf + inc, x
+
 # Tabela de regime de cada subcategoria (RPDM Abrantes 2026 + RJREN), usada pelos passos 5, 6 e 7.
 # Chave: "Pasta/nome do shapefile sem .shp" em 1_Shapefiles.
 # Valor: (regime, base legal, cor hex, padrão)   regime: Interdito | Condicionado | Permitido | Informativo

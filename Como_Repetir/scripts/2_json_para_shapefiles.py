@@ -2,14 +2,17 @@ import json, re, sys, os, unicodedata
 import geopandas as gpd
 from shapely.geometry import Polygon, MultiPolygon, LineString, MultiLineString, Point, LinearRing
 # PASSO 2. Converte os JSON do servidor em shapefiles (um por camada).
-# Uso: python 2_json_para_shapefiles.py PDM_Abrantes.json <pasta camadas_originais> [PIF_Abrantes.json]
+# Uso: python 2_json_para_shapefiles.py PDM_<Concelho>.json <pasta camadas_originais> [PIF_Abrantes.json] [concelho=<nome>]
 # (o PIF_Abrantes.json só é preciso para dados antigos; o 1_extrair_tudo.js já traz a PIF completa)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import municipios
+C = municipios.atual(sys.argv)
 src, outdir = sys.argv[1], sys.argv[2]
 pif = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(outdir, exist_ok=True)
 d = json.load(open(src, encoding="utf-8"))
 L = {l['id']: l for l in d['layers']}
-SKIP = {43, 45, 46, 48, 49}  # cartografia / limites administrativos
+SKIP = C.SKIP  # cartografia / limites administrativos
 def poly(rings):
     outers, holes = [], []
     for r in rings:

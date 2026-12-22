@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title PDM Abrantes - processar
+title PDM - processar
 cd /d "%~dp0"
 set PYTHONUTF8=1
 set PY=
