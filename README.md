@@ -17,8 +17,10 @@ Não é preciso programar. Guia com todos os cliques e erros comuns: **[Como_Rep
 
 1. **Uma vez só:** instala o **VS Code** **e** o **Python 3.12** (os dois, pelo Company Portal ou pela Microsoft Store; o VS Code não traz Python) e faz download deste repositório (**Code > Download ZIP**). No terminal do VS Code, `python --version` deve responder `Python 3.12`.
 2. **No browser:** abre o visualizador do PDM da Câmara (tabela acima), **liga as layers do PDM** (desliga o ortofotomapa) e **localiza o terreno**, enquadrando-o no ecrã com a margem que quiseres. F12 > Console > cola `Como_Repetir/scripts/1_extrair_tudo.js` (podes arrastar o ficheiro para a Console; da primeira vez o browser pede que escrevas `allow pasting`). O script reconhece o concelho pelo endereço do site. Quando terminar, sai um download automático `PDM_<Concelho>.json`.
-3. **No computador:** põe o `PDM_<Concelho>.json` na pasta `Como_Repetir/scripts/` e faz duplo clique em `Como_Repetir/PROCESSAR.bat` (ou, no VS Code, `python scripts/processar.py`).
-4. Sai uma pasta com os shapefiles coloridos, o KMZ, a legenda e a lista das camadas que não têm elementos na área.
+3. **No computador:** põe o `PDM_<Concelho>.json` na pasta `Como_Repetir/scripts/`. Se quiseres a análise de um prédio, põe lá também o ficheiro do prédio com o nome `predio.geojson` (servem também `.shp`, `.kml`, `.kmz` ou `.gpkg`, em qualquer sistema de coordenadas). Depois faz duplo clique em `Como_Repetir/PROCESSAR.bat` (ou, no VS Code, `python scripts/processar.py`).
+4. Sai uma pasta `resultado_PDM_<Concelho>` com os shapefiles coloridos, o KMZ, a legenda e a lista das camadas que não têm elementos na área. Se houver prédio, também a tabela **`Cruzamento_predio_PDM.csv`** (abre no Excel): cada subcategoria que toca o prédio, com regime, artigo, área em m² e % do prédio, e comprimento das linhas (ex. cursos de água).
+
+> O regime (interdito/condicionado/permitido) é para **centrais solares e eólicas**. Para outro uso, por exemplo um **BESS autónomo**, tem de ser revisto: ver a nota no README do concelho.
 
 ## O que há em cada pasta de concelho
 
