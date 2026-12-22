@@ -1,10 +1,13 @@
 # PASSO 4. Perigosidade de incêndio: a original tem milhares de manchas minúsculas.
 # Para visualização, as manchas < MIN m² passam para a classe vizinha com maior fronteira comum.
 # O original exato fica em camadas_originais/145_PIF_Abrantes_2025.shp (usar esse para medir áreas).
-# Uso: python 4_generalizar_PIF.py <pasta camadas_originais> <pasta 1_Shapefiles> [MIN m², por defeito 500]
+# Uso: python 4_generalizar_PIF.py <pasta camadas_originais> <pasta 1_Shapefiles> [MIN m², por defeito 500] [concelho=<nome>]
 import sys, os, geopandas as g
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import municipios
+C = municipios.atual(sys.argv)
 S, O = sys.argv[1], sys.argv[2]; MIN = float(sys.argv[3]) if len(sys.argv) > 3 else 500
-G = g.read_file(f'{S}/145_PIF_Abrantes_2025.shp')[['Perigosida','gridcode','geometry']]; G['geometry'] = G.buffer(0)
+G = g.read_file(f'{S}/{C.PIF}.shp')[['Perigosida','gridcode','geometry']]; G['geometry'] = G.buffer(0)
 for it in range(6):
     G = G.reset_index(drop=True); small = G[G.area < MIN]
     if small.empty: break
@@ -16,7 +19,7 @@ for it in range(6):
     G = G.dissolve(by=['Perigosida','gridcode'], as_index=False).explode(index_parts=False)
 G = G.reset_index(drop=True); G['area_m2'] = G.area.round(0)
 print('polígonos depois de generalizar:', len(G))
-for sec, fold in [('P1.3.2','Ordenamento'), ('P2.2','Condicionantes')]:
+for sec, fold in C.PIF_SECCOES:
     os.makedirs(f'{O}/{fold}', exist_ok=True)
     for v, grp in G.groupby('Perigosida'):
         v = v.replace('é','e')

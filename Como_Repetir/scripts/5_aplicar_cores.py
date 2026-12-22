@@ -1,8 +1,9 @@
 # PASSO 5. Escreve os campos REGIME e BASE e um .qml (cores para o QGIS) ao lado de cada shapefile.
-# Uso: python 5_aplicar_cores.py <pasta 1_Shapefiles>
+# Uso: python 5_aplicar_cores.py <pasta 1_Shapefiles> [concelho=<nome>]
 import geopandas as g, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from regimes import M
+import municipios
+C = municipios.atual(sys.argv); M = C.M
 R=sys.argv[1]
 def rgb(h): h=h.lstrip('#'); return ','.join(str(int(h[i:i+2],16)) for i in (0,2,4))
 def dark(h,f=0.6): h=h.lstrip('#'); return ','.join(str(int(int(h[i:i+2],16)*f)) for i in (0,2,4))
