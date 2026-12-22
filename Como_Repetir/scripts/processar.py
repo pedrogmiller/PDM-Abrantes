@@ -1,4 +1,4 @@
-# Corre os passos 2 a 7 de seguida. É o que o PROCESSAR.bat chama.
+# Corre os passos 2 a 8 de seguida (o 8 só se houver um ficheiro predio.* ou terreno.*). É o que o PROCESSAR.bat chama.
 # Uso: python processar.py [PDM_<Concelho>.json]
 # O concelho (Abrantes, Palmela, ...) vem dentro do JSON, escrito pelo passo 1.
 # Sem argumento usa o PDM_*.json mais recente que encontrar nesta pasta (scripts),
@@ -43,6 +43,16 @@ def escolher_ficheiro():
     except Exception:
         return input('Caminho do PDM_<Concelho>.json: ').strip().strip('"')
 
+def procurar_predio(pasta_json):
+    # Prédio a cruzar (passo 8): ficheiro cujo nome começa por predio ou terreno, ao lado do JSON ou na pasta scripts.
+    ext = ('.geojson', '.shp', '.kml', '.kmz', '.gpkg')
+    for d in (pasta_json, AQUI, os.path.dirname(AQUI)):
+        for f in sorted(os.listdir(d)):
+            fl = f.lower()
+            if fl.startswith(('predio', 'prédio', 'terreno')) and fl.endswith(ext):
+                return os.path.join(d, f)
+    return None
+
 def passo(n, script, *args):
     print(f'\n=== Passo {n}: {script} ===')
     sys.argv = [script, *args]
@@ -67,6 +77,11 @@ try:
     passo(5, '5_aplicar_cores.py', shp)
     passo(6, '6_gerar_kmz_google_earth.py', shp, os.path.join(out, '2_Google_Earth', 'PDM_regime.kmz'))
     passo(7, '7_gerar_legenda.py', os.path.join(out, 'Legenda_regime.png'), 'pasta=' + shp)
+    pr = procurar_predio(os.path.dirname(os.path.abspath(j)))
+    if pr:
+        passo(8, '8_cruzar_com_predio.py', shp, pr, os.path.join(out, 'Cruzamento_predio_PDM.csv'))
+    else:
+        print('\n(Passo 8 saltado: não encontrei nenhum ficheiro predio.* ou terreno.* para cruzar com o PDM.)')
 except SystemExit: raise
 except Exception:
     traceback.print_exc(); fim('\nERRO: copia o texto acima e envia-o.')

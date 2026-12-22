@@ -39,6 +39,8 @@ Para confirmar que o Python ficou instalado: abre o VS Code > menu **Terminal > 
    - As bibliotecas (geopandas, matplotlib) instalam-se sozinhas da primeira vez que corres o script, o que pode demorar uns minutos. Se falhar, em **Terminal > New Terminal** escreve `python -m pip install geopandas matplotlib`.
 3. No terminal escreve `python scripts/processar.py` e Enter (ou abre `scripts/processar.py` e carrega no **▶**).
 
+**Para cruzar com um prédio (opcional):** põe o ficheiro do prédio ao lado do `PDM_*.json` (ou na pasta `scripts`) com um nome que comece por `predio` ou `terreno`, por exemplo `predio.geojson`. Serve `.geojson` (o que o BUPi/cadastro exporta), `.shp`, `.kml`, `.kmz` ou `.gpkg`, em qualquer sistema de coordenadas. O script faz então a tabela `Cruzamento_predio_PDM.csv`. Sem ficheiro, este passo é saltado.
+
 O script procura o `PDM_*.json` mais recente na pasta `scripts`, em `Como_Repetir` e nas Transferências (se quiseres ter a certeza, copia-o para `scripts`). Se não o encontrar, abre uma janela para o escolheres. Lê o concelho de dentro do ficheiro, gera tudo sozinho e abre a pasta `resultado_PDM_<Concelho>`, ao lado do ficheiro:
 
 | Pasta / ficheiro | O que é |
@@ -47,6 +49,7 @@ O script procura o `PDM_*.json` mais recente na pasta `scripts`, em `Como_Repeti
 | `1_Shapefiles/Camadas_sem_elementos_na_area.txt` | As camadas e subcategorias do PDM que **não** têm elementos na área (por isso não há ficheiro delas) |
 | `2_Google_Earth/PDM_regime.kmz` | O mesmo para o Google Earth |
 | `Legenda_regime.png` | Legenda |
+| `Cruzamento_predio_PDM.csv` | Só se houver ficheiro do prédio: cada subcategoria que toca o prédio, com regime, base legal, área (m² e %) e comprimento das linhas. Abre no Excel. O regime é para centrais solares/eólicas: para outro uso (ex. BESS) tem de ser revisto |
 | `_tecnico/camadas_originais/` | As camadas tal como vieram do servidor (para validar) |
 
 A primeira vez demora mais (instala o que precisa). No Mac usa `PROCESSAR.command`.
@@ -69,7 +72,7 @@ O terreno novo tem subcategorias que ainda não apareceram em nenhum terreno des
 
 ## Para quem programa
 `PROCESSAR.bat` chama `scripts/processar.py`, que corre os passos 2 a 7 (cada script pode ser corrido sozinho; o uso está na primeira linha de cada um):
-`2_json_para_shapefiles` > `3_separar_por_subcategoria` > `4_generalizar_PIF` (só Abrantes; manchas < 500 m² absorvidas pela vizinha) > `5_aplicar_cores` (campos REGIME/BASE + .qml) > `6_gerar_kmz_google_earth` > `7_gerar_legenda`. O que muda de concelho para concelho está em `scripts/municipios/<concelho>.py`: endereço do serviço, camadas a ignorar, como se divide cada camada em subcategorias (`separar`) e a tabela de regime (`M`). Cada passo aceita `concelho=<nome>` no fim; o `processar.py` lê o concelho do JSON.
+`2_json_para_shapefiles` > `3_separar_por_subcategoria` > `4_generalizar_PIF` (só Abrantes; manchas < 500 m² absorvidas pela vizinha) > `5_aplicar_cores` (campos REGIME/BASE + .qml) > `6_gerar_kmz_google_earth` > `7_gerar_legenda` > `8_cruzar_com_predio` (só se houver `predio.*`/`terreno.*`). O que muda de concelho para concelho está em `scripts/municipios/<concelho>.py`: endereço do serviço, camadas a ignorar, como se divide cada camada em subcategorias (`separar`) e a tabela de regime (`M`). Cada passo aceita `concelho=<nome>` no fim; o `processar.py` lê o concelho do JSON.
 
 ## Acrescentar um concelho
 1. Confirma que o visualizador da Câmara tem o PDM **em vetor** (um serviço `MapServer` com camadas de polígonos, não só imagens). Sem isso este método não serve.

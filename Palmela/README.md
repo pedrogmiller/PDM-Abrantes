@@ -28,5 +28,6 @@ Cada camada do serviço junta várias subcategorias; o nome de cada uma está no
 A tabela de regime completa está em [`Como_Repetir/scripts/municipios/palmela.py`](../Como_Repetir/scripts/municipios/palmela.py). Os Espaços Naturais e Paisagísticos (PNA, RNES, Marateca e Zambujal, Galerias Ripícolas) ainda não estão classificados: o passo 5 avisa `em falta` se um terreno os tocar.
 
 ## Limitações
-- RJREN lido no Anexo II do DL 166/2008 original, como em Abrantes; confirmar com a CCDR LVT o procedimento atual.
+- RJREN: DL 166/2008 na versão consolidada de 29/06/2026 (Anexo II republicado pelo DL 124/2019; art. 21.º alterado pelo DL 129/2026). Confirmar com a CCDR LVT o procedimento.
+- O regime da tabela é para **centrais renováveis**. Para um **BESS autónomo** não serve: o armazenamento não está no Anexo II do RJREN (em REN só por relevante interesse público, art. 21.º) e o RPDM não o prevê de forma expressa em AP/FP (só como infraestrutura, art. 100.º/4, ou apoio a uma central, art. 83.º/9).
 - Servidão das estradas municipais (Lei 2110/61) citada de memória (⚠).
